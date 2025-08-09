@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin - Cair 88</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background-color: #121212;
+      color: white;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      color: #ff66cc;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #444;
+      text-align: left;
+    }
+    th {
+      background-color: #1f1f1f;
+    }
+    tr:hover {
+      background-color: #2a2a2a;
+    }
+    .btn {
+      background: #e91e63;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-left: 5px;
+    }
+    .saldo-input {
+      width: 140px;
+      padding: 5px;
+      border-radius: 4px;
+      border: none;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📊 Panel Admin - Pengguna CAIR 88</h1>
+  <p>Kelola saldo akun yang tersimpan di browser:</p>
+
+  <table id="userTable">
+    <thead>
+      <tr>
+        <th>Username</th>
+        <th>Saldo</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Diisi JavaScript -->
+    </tbody>
+  </table>
+
+  <script>
+    const SALDO_MAKSIMUM = 1000000000; // 1 miliar
+
+    function formatRupiah(angka) {
+      return angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function parseRupiah(str) {
+      return parseInt(str.replace(/\./g, '')) || 0;
+    }
+
+    function loadUsers() {
+      const tbody = document.querySelector("#userTable tbody");
+      tbody.innerHTML = "";
+
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key.startsWith("saldo_")) {
+          const username = key.replace("saldo_", "");
+          const saldo = parseInt(localStorage.getItem(key)) || 0;
+
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${username}</td>
+            <td>
+              <span>Rp </span>
+              <input 
+                type="text" 
+                id="input_${username}" 
+                class="saldo-input" 
+                value="${formatRupiah(saldo)}" 
+                oninput="formatInput(this)" 
+              />
+            </td>
+            <td>
+              <button class="btn" onclick="updateSaldo('${username}')">Update</button>
+              <button class="btn" onclick="resetSaldo('${username}')">Reset</button>
+            </td>
+          `;
+          tbody.appendChild(row);
+        }
+      }
+    }
+
+    function formatInput(el) {
+      const value = el.value.replace(/\./g, '');
+      if (!isNaN(value)) {
+        el.value = formatRupiah(value);
+      }
+    }
+
+    function resetSaldo(username) {
+      if (confirm("Set saldo " + username + " ke 0?")) {
+        localStorage.setItem("saldo_" + username, 0);
+        loadUsers();
+      }
+    }
+
+    function updateSaldo(username) {
+      const input = document.getElementById("input_" + username);
+      const newSaldo = parseRupiah(input.value);
+
+      if (isNaN(newSaldo) || newSaldo < 0) {
+        alert("❌ Masukkan nominal saldo yang valid.");
+        return;
+      }
+      if (newSaldo > SALDO_MAKSIMUM) {
+        alert("❌ Maksimum saldo adalah Rp 1.000.000.000");
+        return;
+      }
+
+      localStorage.setItem("saldo_" + username, newSaldo);
+      alert("✅ Saldo untuk " + username + " diperbarui.");
+      loadUsers();
+    }
+
+    loadUsers();
+  </script>
+
+</body>
+</html>
